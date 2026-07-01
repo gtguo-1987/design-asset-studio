@@ -1,0 +1,17 @@
+{
+  "theme_id": "dark-neon-v2",
+  "name": "暗色霓虹",
+  "tags": ["暗色", "霓虹", "科技感", "竖版"],
+  "license": "commercial",
+  "colors": {
+    "primary": "#00ffff",
+    "secondary": "#ff00aa",
+    "background": "#0a0a0a",
+    "text": "#ffffff"
+  },
+  "fonts": {
+    "heading": "auto",
+    "body": "auto"
+  },
+  "cover_ratio": "9:16"
+}

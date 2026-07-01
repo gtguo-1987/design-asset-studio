@@ -1,0 +1,17 @@
+{
+  "theme_id": "art-academy-warm",
+  "name": "艺术学堂暖色",
+  "tags": ["艺术培训", "招生", "少儿美术", "温暖", "竖版"],
+  "license": "commercial",
+  "colors": {
+    "primary": "#ff6b35",
+    "secondary": "#ffd166",
+    "background": "#1a1423",
+    "text": "#ffffff"
+  },
+  "fonts": {
+    "heading": "auto",
+    "body": "auto"
+  },
+  "cover_ratio": "9:16"
+}

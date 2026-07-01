@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>艺术培训 · 一句话出海报</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --panel: #ffffff;
+      --border: #e8dfd3;
+      --text: #2c2416;
+      --muted: #8a7f72;
+      --accent: #ff6b35;
+      --accent2: #ffd166;
+      --accent-soft: #fff0e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #faf7f2 0%, #fff5eb 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header span { color: var(--muted); font-size: 0.875rem; }
+    main {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 65px);
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 28px;
+      background: var(--panel);
+    }
+    .preview {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero {
+      background: var(--accent-soft);
+      border: 1px solid #ffd4bf;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #7a4a2a;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.55; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #ff8f65);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(255, 107, 53, 0.25);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .canvas {
+      width: 270px;
+      height: 480px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 16px;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(44, 36, 22, 0.08);
+    }
+    .canvas img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+    .status { margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
+    .links { margin-top: 12px; font-size: 0.88rem; line-height: 1.7; }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .parsed {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      display: none;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row2 > div { min-width: 0; }
+    .row2 select { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎨 艺术培训 · 海报工坊</h1>
+    <span>一句话生成海报 · 广告 · 宣传页</span>
+  </header>
+  <main>
+    <section class="sidebar">
+      <div class="hero">
+        用一句话描述需求，系统自动识别标题、优惠、联系方式，并生成可直接发布的竖版海报。
+      </div>
+
+      <label>API Key</label>
+      <input id="apiKey" value="demo-key-change-me" />
+
+      <label>机构名称（可选）</label>
+      <input id="institution" placeholder="如：星辰少儿美术" />
+
+      <label>一句话描述</label>
+      <textarea id="prompt" placeholder="例：春季少儿水彩班招生，999元10课时，电话13800001111">春季少儿水彩班招生海报，999元10课时体验，电话13800001111</textarea>
+
+      <label>快捷示例</label>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-prompt="春季少儿美术班招生海报，水彩风格，999元10课时，电话13800001111">春季招生</button>
+        <button type="button" class="chip" data-prompt="暑假创意美术集训营宣传，7月15日开班，早鸟价8折">暑假班</button>
+        <button type="button" class="chip" data-prompt="9.9元美术体验课广告，适合4-12岁儿童，素描与色彩启蒙">体验课</button>
+        <button type="button" class="chip" data-prompt="学员年度书画展览活动宣传，6月1日开幕，免费参观">画展活动</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>输出类型</label>
+          <select id="format">
+            <option value="poster">竖版海报</option>
+            <option value="ad">方形广告</option>
+            <option value="promo">横版宣传页</option>
+          </select>
+        </div>
+        <div>
+          <label>尺寸</label>
+          <select id="size">
+            <option value="">自动</option>
+            <option value="1080x1920">1080×1920</option>
+            <option value="1080x1080">1080×1080</option>
+            <option value="1920x1080">1920×1080</option>
+          </select>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+
+      <button id="generateBtn">✨ 一句话生成海报</button>
+      <p class="status" id="status">输入需求后点击生成</p>
+      <div class="parsed" id="parsed"></div>
+      <div class="links" id="links"></div>
+    </section>
+    <section class="preview">
+      <div class="canvas" id="canvas">海报预览区</div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("prompt").value = btn.dataset.prompt;
+      });
+    });
+
+    async function pollTask(taskId) {
+      const apiKey = $("apiKey").value;
+      for (let i = 0; i < 90; i++) {
+        const res = await fetch(`/api/v1/design/${taskId}`, {
+          headers: { "X-API-Key": apiKey },
+        });
+        const data = await res.json();
+        $("status").textContent = `状态: ${data.status === "running" ? "生成中…" : data.status}`;
+        if (data.status === "done") {
+          $("links").innerHTML = `
+            <a href="${data.preview_url}" target="_blank">全屏预览</a> ·
+            <a href="${data.download_url}" download>下载 PNG</a>
+          `;
+          if (data.poster) {
+            const p = data.poster;
+            $("parsed").style.display = "block";
+            $("parsed").innerHTML = `
+              <strong>已解析：</strong>${p.title || ""}<br/>
+              ${p.subtitle ? "副标题：" + p.subtitle + "<br/>" : ""}
+              ${p.badge ? "角标：" + p.badge + " · " : ""}
+              ${p.contact ? "联系：" + p.contact + " · " : ""}
+              ${p.cta ? "按钮：" + p.cta : ""}
+            `;
+          }
+          $("canvas").innerHTML = `<img src="${data.preview_url}?t=${Date.now()}" alt="preview" />`;
+          return;
+        }
+        if (data.status === "failed") {
+          $("status").textContent = `失败: ${data.error || "unknown"}`;
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      $("status").textContent = "生成超时，请稍后重试";
+    }
+
+    $("generateBtn").addEventListener("click", async () => {
+      const apiKey = $("apiKey").value;
+      const prompt = $("prompt").value.trim();
+      if (!prompt) {
+        $("status").textContent = "请先输入一句话描述";
+        return;
+      }
+
+      $("generateBtn").disabled = true;
+      $("status").textContent = "正在解析需求并生成…";
+      $("links").innerHTML = "";
+      $("parsed").style.display = "none";
+      $("canvas").innerHTML = "<div>AI 正在设计海报…</div>";
+
+      const body = {
+        prompt,
+        format: $("format").value,
+        institution: $("institution").value.trim() || null,
+      };
+      const size = $("size").value;
+      if (size) body.size = size;
+
+      try {
+        const res = await fetch("/api/v1/design/poster", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": apiKey,
+          },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        await pollTask(data.task_id);
+      } catch (e) {
+        $("status").textContent = `错误: ${e.message}`;
+        $("canvas").textContent = "海报预览区";
+      } finally {
+        $("generateBtn").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

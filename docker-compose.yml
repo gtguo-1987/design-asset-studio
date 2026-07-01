@@ -1,0 +1,66 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8780:8780"
+    env_file: .env
+    volumes:
+      - ./assets_library:/app/assets_library
+      - ./outputs:/app/outputs
+      - ./data:/app/data
+    depends_on:
+      - qdrant
+      - redis
+      - minio
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8780 --reload
+
+  worker:
+    build: .
+    env_file: .env
+    volumes:
+      - ./assets_library:/app/assets_library
+      - ./outputs:/app/outputs
+      - ./data:/app/data
+    depends_on:
+      - qdrant
+      - redis
+      - minio
+    command: python -m src.workers.design_worker
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/static:/usr/share/nginx/html:ro
+    depends_on:
+      - api
+
+volumes:
+  qdrant_data:
+  minio_data:

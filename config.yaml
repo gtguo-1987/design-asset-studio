@@ -1,0 +1,74 @@
+# Design Asset Studio — 配置文件
+# 环境变量优先级高于此文件
+
+app:
+  name: "Design Asset Studio"
+  env: "development"
+  debug: true
+
+server:
+  host: "0.0.0.0"
+  port: 8780
+  cors_origins:
+    - "http://localhost:8780"
+    - "http://localhost:5173"
+
+assets_library:
+  root: "./assets_library"
+  # 入库扫描子目录
+  scan_dirs:
+    - "images"
+    - "fonts"
+    - "themes"
+
+retrieval:
+  # CLIP 文搜图最低相似度，低于则走生图兜底
+  min_score: 0.72
+  top_k: 5
+  # 对外开放默认只返回可商用素材
+  default_license_filter: "commercial"
+
+design:
+  # 默认输出尺寸
+  default_size: "1080x1920"
+  output_format: "png"
+  output_dir: "./outputs"
+  # 检索未命中时是否调用外部生图 API
+  enable_generation_fallback: true
+
+poster:
+  # rule | llm | auto（有 Key 时优先 llm）
+  parse_mode: "auto"
+  chat_model: "qwen-plus"
+
+generation:
+  # 留空则自动推导为 {MaaS}/api/v1/services/aigc/text2image/image-synthesis
+  api_url: ""
+  api_key: ""
+  model: "wanx-v1"
+
+embedding:
+  # api | auto | ml | hash — 配置 LLM_API_KEY 后推荐 api
+  backend: "api"
+  text_model: "text-embedding-v3"
+  vision_model: "qwen3-vl-embedding"
+  dimensions: 512
+  clip_model: "ViT-B-32/openai"
+
+qdrant:
+  url: "http://localhost:6333"
+  collection: "design_assets"
+  vector_size: 512
+
+storage:
+  # local | minio
+  backend: "local"
+  minio_bucket: "design-studio"
+
+queue:
+  backend: "memory"  # memory | redis
+  redis_url: "redis://localhost:6379/0"
+
+auth:
+  # 起步：API Key；规模化可换 JWT
+  api_key_header: "X-API-Key"
